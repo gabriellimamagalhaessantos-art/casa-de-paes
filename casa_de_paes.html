@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa de Pães</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <!-- ==========================================
+       SEÇÃO 1: CSS — Estilo visual do site
+       Responsável por cores, fontes, layout,
+       tamanhos e animações
+  =========================================== -->
+  <style>
+    /* Reset básico: remove margens e padding padrão do navegador */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Estilo geral da página */
+    body {
+      font-family: 'Lato', sans-serif;
+      background: #FDF8F2;
+      color: #2C1A0E;
+      min-height: 100vh;
+    }
+
+    /* ---- HERO (topo do site) ---- */
+    .hero {
+      background: linear-gradient(135deg, #6B2F00 0%, #A0522D 60%, #C8813A 100%);
+      color: white;
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+    }
+
+    .hero-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      opacity: 0.85;
+      margin-top: 0.4rem;
+      font-weight: 300;
+    }
+
+    .badge-open {
+      display: inline-block;
+      background: #F4C430;
+      color: #4A2800;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-top: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* ---- BARRA DO CARRINHO (fixa no topo ao rolar) ---- */
+    .cart-bar {
+      background: #fff;
+      border-bottom: 1px solid #E8DDD0;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .cart-info { font-size: 0.9rem; color: #7A5C3E; }
+    .cart-info strong { color: #2C1A0E; }
+
+    .btn-finalizar {
+      background: #6B2F00;
+      color: white;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-finalizar:hover { background: #A0522D; }
+    .btn-finalizar:disabled { background: #ccc; cursor: default; }
+
+    /* ---- ABAS DE CATEGORIA ---- */
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      padding: 1rem 1rem 0;
+      gap: 6px;
+      background: #FDF8F2;
+      border-bottom: 2px solid #E8DDD0;
+    }
+
+    .tab {
+      flex-shrink: 0;
+      padding: 8px 18px;
+      border-radius: 20px 20px 0 0;
+      border: none;
+      background: transparent;
+      color: #7A5C3E;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      color: #6B2F00;
+      border-bottom: 3px solid #6B2F00;
+      background: #FFF8F0;
+    }
+    .tab:hover:not(.active) { background: #F5EDE3; }
+
+    /* ---- GRADE DE PRODUTOS ---- */
+    .products {
+      padding: 1.2rem 1rem 7rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    /* ---- CARD DE PRODUTO ---- */
+    .card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid #EDE0D0;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(107,47,0,0.13);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100px;
+      background: #F5EDE3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+    }
+
+    .card-body { padding: 10px 12px 14px; }
+    .card-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; color: #2C1A0E; }
+    .card-desc { font-size: 0.76rem; color: #8C6E54; margin-bottom: 10px; line-height: 1.4; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; }
+    .card-price { font-size: 1rem; font-weight: 700; color: #6B2F00; }
+
+    /* Botão de adicionar ao carrinho */
+    .btn-add {
+      background: #6B2F00;
+      color: white;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.1s;
+      line-height: 1;
+    }
+    .btn-add:hover { background: #A0522D; transform: scale(1.1); }
+
+    /* Controle de quantidade (+/-) */
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-ctrl button {
+      background: #F5EDE3;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-weight: 700;
+      color: #6B2F00;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-ctrl span {
+      font-weight: 700;
+      font-size: 0.95rem;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* ---- RODAPÉ COM BOTÃO WHATSAPP ---- */
+    .footer-wpp {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #25D366;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 200;
+      transition: background 0.2s;
+    }
+    .footer-wpp:hover { background: #1DA851; }
+
+    /* Responsivo para telas muito pequenas */
+    @media (max-width: 360px) {
+      .hero h1 { font-size: 1.8rem; }
+      .products { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       SEÇÃO 2: HTML — Estrutura do site
+       Define o que aparece na tela
+  =========================================== -->
+
+  <!-- Topo / Hero -->
+  <div class="hero">
+    <div class="hero-icon">🍞</div>
+    <h1>Casa de Pães</h1>
+    <p>Fresquinho, feito com carinho</p>
+    <span class="badge-open">Aberto agora</span>
+  </div>
+
+  <!-- Barra do carrinho (sticky) -->
+  <div class="cart-bar">
+    <div class="cart-info">
+      <span id="cart-count">Carrinho vazio</span>
+    </div>
+    <button class="btn-finalizar" id="btn-finalizar" disabled onclick="finalizarPedido()">
+      Finalizar pedido
+    </button>
+  </div>
+
+  <!-- Abas de categorias — preenchidas pelo JavaScript -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- Grade de produtos — preenchida pelo JavaScript -->
+  <div class="products" id="products"></div>
+
+  <!-- Botão WhatsApp fixo no rodapé -->
+  <div class="footer-wpp" onclick="abrirWhatsApp()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    Falar pelo WhatsApp
+  </div>
+
+  <!-- ==========================================
+       SEÇÃO 3: JAVASCRIPT — Lógica do site
+       Controla o carrinho, filtragem de produtos
+       e geração da mensagem para o WhatsApp
+  =========================================== -->
+  <script>
+
+    // ---- DADOS ----
+    // Número do WhatsApp da padaria (com código do país)
+    const PHONE = '5511953929598';
+
+    // Lista de categorias do cardápio
+    const categorias = ['Pães e Salgados', 'Bolos e Doces', 'Bebidas', 'Mercearia'];
+
+    // Lista de produtos (id, categoria, nome, descrição, preço, emoji)
+    // Para adicionar um produto novo, copie um bloco e altere os valores
+    const produtos = [
+      { id: 1,  cat: 'Pães e Salgados', nome: 'Pão francês',      desc: 'Unidade fresquinha',     preco: 0.80,  emoji: '🥖' },
+      { id: 2,  cat: 'Pães e Salgados', nome: 'Pão de queijo',    desc: 'Quentinho, 50g',         preco: 3.50,  emoji: '🧀' },
+      { id: 3,  cat: 'Pães e Salgados', nome: 'Coxinha',          desc: 'Recheio de frango',      preco: 6.00,  emoji: '🍗' },
+      { id: 4,  cat: 'Pães e Salgados', nome: 'Pastel de carne',  desc: 'Frito na hora',          preco: 6.50,  emoji: '🥐' },
+      { id: 5,  cat: 'Pães e Salgados', nome: 'Pão de forma',     desc: 'Pacote 500g',            preco: 8.90,  emoji: '🍞' },
+      { id: 6,  cat: 'Bolos e Doces',   nome: 'Fatia de bolo',    desc: 'Sabores variados',       preco: 7.00,  emoji: '🎂' },
+      { id: 7,  cat: 'Bolos e Doces',   nome: 'Bolo inteiro',     desc: 'Encomenda, 1kg',         preco: 55.00, emoji: '🍰' },
+      { id: 8,  cat: 'Bolos e Doces',   nome: 'Brigadeiro',       desc: 'Unidade artesanal',      preco: 3.00,  emoji: '🍫' },
+      { id: 9,  cat: 'Bolos e Doces',   nome: 'Doce de leite',    desc: 'Pote 200g',              preco: 12.00, emoji: '🍮' },
+      { id: 10, cat: 'Bebidas',         nome: 'Café preto',       desc: 'Copo 100ml',             preco: 3.00,  emoji: '☕' },
+      { id: 11, cat: 'Bebidas',         nome: 'Café com leite',   desc: 'Copo 200ml',             preco: 5.00,  emoji: '🥛' },
+      { id: 12, cat: 'Bebidas',         nome: 'Suco de laranja',  desc: 'Natural 300ml',          preco: 7.00,  emoji: '🍊' },
+      { id: 13, cat: 'Bebidas',         nome: 'Água mineral',     desc: 'Garrafa 500ml',          preco: 3.50,  emoji: '💧' },
+      { id: 14, cat: 'Mercearia',       nome: 'Leite integral',   desc: 'Caixa 1L',               preco: 6.90,  emoji: '🥛' },
+      { id: 15, cat: 'Mercearia',       nome: 'Manteiga',         desc: 'Pote 200g',              preco: 9.90,  emoji: '🧈' },
+      { id: 16, cat: 'Mercearia',       nome: 'Farinha de trigo', desc: 'Pacote 1kg',             preco: 5.50,  emoji: '🌾' },
+    ];
+
+    // ---- ESTADO ----
+    let catAtiva = 'Pães e Salgados'; // Categoria selecionada no momento
+    let carrinho = {};                 // Objeto que guarda { id_do_produto: quantidade }
+
+    // ---- FUNÇÕES ----
+
+    // Desenha as abas de categoria na tela
+    function renderTabs() {
+      const el = document.getElementById('tabs');
+      el.innerHTML = categorias.map(cat =>
+        `<button class="tab${cat === catAtiva ? ' active' : ''}" onclick="setCategoria('${cat}')">${cat}</button>`
+      ).join('');
+    }
+
+    // Troca a categoria ativa e atualiza a tela
+    function setCategoria(cat) {
+      catAtiva = cat;
+      renderTabs();
+      renderProdutos();
+    }
+
+    // Desenha os cards de produto da categoria ativa
+    function renderProdutos() {
+      const el = document.getElementById('products');
+      const lista = produtos.filter(p => p.cat === catAtiva);
+
+      el.innerHTML = lista.map(p => {
+        const qty = carrinho[p.id] || 0;
+        const precoFormatado = 'R$ ' + p.preco.toFixed(2).replace('.', ',');
+
+        // Se quantidade é 0, mostra botão "+"; senão mostra controle de quantidade
+        const controle = qty === 0
+          ? `<button class="btn-add" onclick="addItem(${p.id})">+</button>`
+          : `<div class="qty-ctrl">
+               <button onclick="removeItem(${p.id})">−</button>
+               <span>${qty}</span>
+               <button onclick="addItem(${p.id})">+</button>
+             </div>`;
+
+        return `
+          <div class="card">
+            <div class="card-img">${p.emoji}</div>
+            <div class="card-body">
+              <div class="card-name">${p.nome}</div>
+              <div class="card-desc">${p.desc}</div>
+              <div class="card-footer">
+                <span class="card-price">${precoFormatado}</span>
+                ${controle}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // Adiciona 1 unidade de um produto ao carrinho
+    function addItem(id) {
+      carrinho[id] = (carrinho[id] || 0) + 1;
+      atualizarCarrinho();
+    }
+
+    // Remove 1 unidade (ou remove o produto se chegar a 0)
+    function removeItem(id) {
+      if (carrinho[id] > 1) {
+        carrinho[id]--;
+      } else {
+        delete carrinho[id];
+      }
+      atualizarCarrinho();
+    }
+
+    // Recalcula o total e atualiza a barra do carrinho
+    function atualizarCarrinho() {
+      const totalItens = Object.values(carrinho).reduce((a, b) => a + b, 0);
+      const totalReais = Object.entries(carrinho).reduce((acc, [id, qty]) => {
+        const p = produtos.find(x => x.id == id);
+        return acc + p.preco * qty;
+      }, 0);
+
+      const infoEl = document.getElementById('cart-count');
+      const btnEl  = document.getElementById('btn-finalizar');
+
+      if (totalItens === 0) {
+        infoEl.innerHTML = 'Carrinho vazio';
+        btnEl.disabled = true;
+      } else {
+        infoEl.innerHTML = `<strong>${totalItens} ${totalItens === 1 ? 'item' : 'itens'}</strong> · R$ ${totalReais.toFixed(2).replace('.', ',')}`;
+        btnEl.disabled = false;
+      }
+
+      renderProdutos(); // Re-renderiza para atualizar botões de quantidade
+    }
+
+    // Chamada ao clicar em "Finalizar pedido"
+    function finalizarPedido() {
+      abrirWhatsApp();
+    }
+
+    // Monta a mensagem com os itens do carrinho e abre o WhatsApp
+    function abrirWhatsApp() {
+      const itens = Object.entries(carrinho).map(([id, qty]) => {
+        const p = produtos.find(x => x.id == id);
+        return `• ${qty}x ${p.nome} — R$ ${(p.preco * qty).toFixed(2).replace('.', ',')}`;
+      });
+
+      const totalReais = Object.entries(carrinho).reduce((acc, [id, qty]) => {
+        const p = produtos.find(x => x.id == id);
+        return acc + p.preco * qty;
+      }, 0);
+
+      let msg;
+      if (itens.length === 0) {
+        msg = 'Olá, Casa de Pães! Gostaria de fazer um pedido.';
+      } else {
+        msg = `Olá, Casa de Pães! Gostaria de fazer o seguinte pedido:\n\n`
+            + itens.join('\n')
+            + `\n\n*Total: R$ ${totalReais.toFixed(2).replace('.', ',')}*`
+            + `\n\nPoderia confirmar disponibilidade e forma de entrega? 😊`;
+      }
+
+      // Abre o WhatsApp com a mensagem já preenchida
+      const url = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    // ---- INICIALIZAÇÃO ----
+    // Quando a página carrega, desenha as abas e os produtos
+    renderTabs();
+    renderProdutos();
+
+  </script>
+</body>
+</html>
